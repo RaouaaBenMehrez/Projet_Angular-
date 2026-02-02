@@ -1,0 +1,71 @@
+<div class="list-suggestion-container">
+    <h2>Liste des Suggestions</h2>
+    
+    <!-- Two-way binding avec ngModel pour ajouter une suggestion -->
+    <div class="add-suggestion-form">
+      <h3>Ajouter une nouvelle suggestion</h3>
+      <input 
+        type="text" 
+        [(ngModel)]="newSuggestionTitle" 
+        placeholder="Titre de la suggestion"
+        class="form-input"
+      >
+      <select [(ngModel)]="newSuggestionCategory" class="form-select">
+        <option value="Technologie">Technologie</option>
+        <option value="Événements">Événements</option>
+        <option value="Ressources Humaines">Ressources Humaines</option>
+      </select>
+      <button (click)="addSuggestion()" class="btn-add">Ajouter</button>
+    </div>
+  
+    <!-- NgFor pour afficher la liste -->
+    <div class="suggestions-list">
+      <div *ngFor="let suggestion of suggestions" 
+           class="suggestion-card"
+           [ngClass]="getStatusClass(suggestion.status)">
+        
+        <!-- Interpolation -->
+        <h3>{{ suggestion.title }}</h3>
+        
+        <!-- Property binding -->
+        <p [title]="'Catégorie: ' + suggestion.category">
+          Catégorie: <strong>{{ suggestion.category }}</strong>
+        </p>
+        
+        <p>{{ suggestion.description }}</p>
+        
+        <!-- Interpolation avec formatage de date -->
+        <p>Date: {{ suggestion.date | date:'dd/MM/yyyy' }}</p>
+        
+        <!-- NgIf pour conditionner l'affichage -->
+        <div class="status-badge" *ngIf="suggestion.status === 'acceptee'">
+          ✅ Acceptée
+        </div>
+        <div class="status-badge" *ngIf="suggestion.status === 'refusee'">
+          ❌ Refusée
+        </div>
+        <div class="status-badge" *ngIf="suggestion.status === 'en_attente'">
+          ⏳ En attente
+        </div>
+        
+        <!-- Event binding -->
+        <div class="actions">
+          <button (click)="likeSuggestion(suggestion)" class="btn-like">
+            👍 Likes: {{ suggestion.nbLikes }}
+          </button>
+          
+          <select (change)="changeStatus(suggestion, $any($event.target).value)" 
+                  [value]="suggestion.status"
+                  class="status-select">
+            <option value="en_attente">En attente</option>
+            <option value="acceptee">Acceptée</option>
+            <option value="refusee">Refusée</option>
+          </select>
+          
+          <button (click)="deleteSuggestion(suggestion.id)" class="btn-delete">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
